@@ -103,6 +103,20 @@ class TestWordSyllableSplitter(unittest.TestCase):
         self.run_test("europäerin", ["eu", "ro", "pä", "e", "rin"])
         self.run_test("autoerotik", ["au", "to", "e", "ro", "tik"])
 
+    def test_hiatus_ge_umlaut_pairs(self):
+        # eä/eö/eü are the umlaut counterparts of the ea/eo hiatus pairs: the
+        # ge- prefix on an umlaut-initial stem is two syllables, not one nucleus.
+        # Without the split the past participle carries no writable vowel and
+        # the whole word fails to generate.
+        self.run_test("geändert", ["ge", "än", "dert"])
+        self.run_test("geärgert", ["ge", "är", "gert"])
+        self.run_test("geöffnet", ["ge", "öff", "net"])
+        self.run_test("geölt", ["ge", "ölt"])
+        self.run_test("geübt", ["ge", "übt"])
+        # the existing ea/eo pairs still split the same way:
+        self.run_test("gearbeitet", ["ge", "ar", "bei", "tet"])
+        self.run_test("geordnet", ["ge", "ord", "net"])
+
     def run_test(self, word, expected):
         self.assertEqual(expected, self.syllable_splitter.split(word))
 
