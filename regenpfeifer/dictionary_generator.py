@@ -6,6 +6,11 @@ the ORIGINAL word order, so the result is byte-identical to a sequential build.
 This relies on stroke_generator's deterministic (order-independent) matching.
 
     python -m regenpfeifer.dictionary_generator wortformliste.csv out.json
+
+Extra word lists (--extra-words) are generated after the main list, so their
+words can only claim outlines the main list left free, and they are kept out of
+the compound-splitting vocabulary, so they cannot change how a main-list word
+is split. Every entry of a build without them is therefore unchanged.
 """
 
 import argparse
@@ -32,6 +37,15 @@ def _read_words(path):
             if len(parts) >= 2:
                 words[parts[0]] = parts[1]
     return list(words.items())
+
+
+def _append_extra_words(words, extra_word_list_paths):
+    """Append the words of the extra lists that the main list does not have."""
+    merged = OrderedDict(words)
+    for path in extra_word_list_paths:
+        for word, word_type in _read_words(path):
+            merged.setdefault(word, word_type)
+    return list(merged.items())
 
 
 def _init(word_list_path):
@@ -82,10 +96,18 @@ def _merge_results(results, dictionary, custom_translated_words, word_types, log
     return unmatched_count, collision_count
 
 
-def generate(word_list_path, output_path, workers=None, limit=0, log_path=None):
+def generate(
+    word_list_path,
+    output_path,
+    workers=None,
+    limit=0,
+    log_path=None,
+    extra_word_list_paths=(),
+):
     words = _read_words(word_list_path)
     if limit > 0:
         words = words[:limit]
+    words = _append_extra_words(words, extra_word_list_paths)
     custom_translations_path = os.path.join(
         _ASSET_DIR, "dictionaries", "custom_translations.json"
     )
@@ -132,10 +154,28 @@ def main():
         "--workers", type=int, help="worker processes (default: all cores)"
     )
     parser.add_argument(
-        "--limit", type=int, default=0, help="generate only the first N words"
+        "--limit",
+        type=int,
+        default=0,
+        help="generate only the first N words of the main word list",
+    )
+    parser.add_argument(
+        "--extra-words",
+        action="append",
+        default=[],
+        metavar="CSV",
+        help="additional word list (word,type per line), generated after the"
+        " main list so it only fills free outlines; may be repeated",
     )
     args = parser.parse_args()
-    generate(args.word_list, args.output, args.workers, args.limit, args.log)
+    generate(
+        args.word_list,
+        args.output,
+        args.workers,
+        args.limit,
+        args.log,
+        args.extra_words,
+    )
 
 
 if __name__ == "__main__":
