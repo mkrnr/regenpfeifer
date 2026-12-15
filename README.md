@@ -19,7 +19,24 @@ python -m regenpfeifer.dictionary_generator wortformliste.csv out.json
 
 Optional flags: `--log unmatched.log` writes unmatched words and outline
 collisions, `--workers N` limits the process count, `--limit N` generates only
-the first N words (see `--help`).
+the first N words of the main list (see `--help`).
+
+### Extra word lists
+
+`--extra-words more.csv` (repeatable) generates the words of another list in
+the same `word,type` format after the main list. They only fill outlines the
+main list left free and are not used for compound splitting, so every entry of
+a build without them stays the same. A word that is also in the main list is
+ignored.
+
+[named_entities.csv](regenpfeifer/assets/word_lists/named_entities.csv) is a
+small list of countries, cities and surnames that are missing from
+wortformliste.csv:
+
+```sh
+python -m regenpfeifer.dictionary_generator wortformliste.csv out.json \
+    --extra-words regenpfeifer/assets/word_lists/named_entities.csv
+```
 
 
 
