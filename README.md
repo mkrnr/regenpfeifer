@@ -19,7 +19,7 @@ python -m regenpfeifer.dictionary_generator wortformliste.csv out.json
 
 Optional flags: `--log unmatched.log` writes unmatched words and outline
 collisions, `--workers N` limits the process count, `--limit N` generates only
-the first N words (see `--help`).
+the first N words of the main list (see `--help`).
 
 ### Extra word lists
 
